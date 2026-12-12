@@ -582,18 +582,38 @@
 
     // Christmas garland above the road.
     ctx.strokeStyle = '#d9b75d';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.5;
     const garlandBob = Math.sin(animTime * 1.25) * 10;
+    const projectGarlandX = (x, y) => {
+      const depth = Math.max(0, Math.min(1, (y - 175) / (ROAD_PLAYER_Y - 175)));
+      return x + escapeOffset * (1 - depth);
+    };
+    const garlandLeft = -90;
+    const garlandRight = W + 90;
     ctx.beginPath();
-    ctx.moveTo(0, 190 + garlandBob * 0.35);
-    ctx.quadraticCurveTo(225, 240 + garlandBob, 450, 190 + garlandBob * 0.35);
+    const garlandStartY = 175 + garlandBob * 0.35;
+    const garlandControlY = 230 + garlandBob;
+    const garlandEndY = 175 + garlandBob * 0.35;
+    ctx.moveTo(projectGarlandX(garlandLeft, garlandStartY), garlandStartY);
+    for (let segment = 1; segment <= 32; segment += 1) {
+      const t = segment / 32;
+      const inverseT = 1 - t;
+      const x = inverseT * inverseT * garlandLeft
+        + 2 * inverseT * t * (W / 2) + t * t * garlandRight;
+      const y = inverseT * inverseT * garlandStartY
+        + 2 * inverseT * t * garlandControlY + t * t * garlandEndY;
+      ctx.lineTo(projectGarlandX(x, y), y);
+    }
     ctx.stroke();
 
-    for (let i = 0; i < 11; i += 1) {
-      const x = i * 45;
+    const lightCount = 15;
+    for (let i = 0; i < lightCount; i += 1) {
+      const progress = i / (lightCount - 1);
+      const x = garlandLeft + (garlandRight - garlandLeft) * progress;
       const sway = Math.sin(animTime * 1.8 + i * 0.65) * 3;
-      const y = 190 + Math.sin(i / 10 * Math.PI) * 24
-        + garlandBob * Math.sin(i / 10 * Math.PI) + sway;
+      const sag = Math.sin(progress * Math.PI);
+      const y = 175 + sag * 30 + garlandBob * sag + sway;
+      const projectedX = projectGarlandX(x, y);
       const lights = [
         { color: '#d94e4e', rgb: '217, 78, 78' },
         { color: '#f3d46b', rgb: '243, 212, 107' },
@@ -601,13 +621,13 @@
       ];
       const light = lights[i % lights.length];
       const pulse = (Math.sin(animTime * 3.2 + i * 2.17) + 1) / 2;
-      const glow = ctx.createRadialGradient(x, y, 1, x, y, 27);
+      const glow = ctx.createRadialGradient(projectedX, y, 1, projectedX, y, 21);
       glow.addColorStop(0, `rgba(${light.rgb}, ${0.35 + pulse * 0.4})`);
       glow.addColorStop(0.24, `rgba(${light.rgb}, ${0.16 + pulse * 0.24})`);
       glow.addColorStop(1, `rgba(${light.rgb}, 0)`);
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(x, y, 27, 0, Math.PI * 2);
+      ctx.arc(projectedX, y, 21, 0, Math.PI * 2);
       ctx.fill();
 
       // A bright, steady-sized core makes the colored bloom read as light.
@@ -616,7 +636,7 @@
       ctx.shadowBlur = 8 + pulse * 14;
       ctx.fillStyle = light.color;
       ctx.beginPath();
-      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.arc(projectedX, y, 3.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
