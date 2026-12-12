@@ -585,14 +585,14 @@
     ctx.lineWidth = 3;
     const garlandBob = Math.sin(animTime * 1.25) * 10;
     ctx.beginPath();
-    ctx.moveTo(0, 225 + garlandBob * 0.35);
-    ctx.quadraticCurveTo(225, 275 + garlandBob, 450, 225 + garlandBob * 0.35);
+    ctx.moveTo(0, 190 + garlandBob * 0.35);
+    ctx.quadraticCurveTo(225, 240 + garlandBob, 450, 190 + garlandBob * 0.35);
     ctx.stroke();
 
     for (let i = 0; i < 11; i += 1) {
       const x = i * 45;
       const sway = Math.sin(animTime * 1.8 + i * 0.65) * 3;
-      const y = 225 + Math.sin(i / 10 * Math.PI) * 24
+      const y = 190 + Math.sin(i / 10 * Math.PI) * 24
         + garlandBob * Math.sin(i / 10 * Math.PI) + sway;
       const lights = [
         { color: '#d94e4e', rgb: '217, 78, 78' },
